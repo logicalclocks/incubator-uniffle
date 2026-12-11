@@ -10,14 +10,11 @@ ARG BASE_IMAGE=uniffle-base
 
 FROM ${JDK_IMAGE} AS uniffle-base
 
-# The packages below ship stale in the JDK image and are not refreshed by the
-# install of the tools on the next line.
+# The JDK image is rebuilt less often than its distribution publishes package
+# updates, so every installed package is upgraded here, not a chosen list.
 RUN apt-get update && \
+    apt-get upgrade -y && \
     apt-get install -y zlib1g zlib1g-dev lzop lsof netcat-openbsd dnsutils less procps iputils-ping curl && \
-    apt-get install -y --only-upgrade curl libcurl4t64 libgnutls30t64 linux-libc-dev \
-        util-linux mount login libuuid1 libsmartcols1 libmount1 libblkid1 bsdutils \
-        openssl openssl-provider-legacy libssl3t64 \
-        bind9-libs bind9-host bind9-dnsutils && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 FROM ${BASE_IMAGE}
