@@ -41,11 +41,10 @@ FROM debian:13-slim
 # each stage.
 ARG MODULE
 WORKDIR /
-# The packages below ship stale in debian:13-slim. Keep this list in sync with
-# HWORKS-3166 and HWORKS-3167.
+# The debian image is rebuilt less often than the distribution publishes package
+# updates, so every installed package is upgraded here, not a chosen list.
 RUN apt-get update && \
-    apt-get install -y --only-upgrade util-linux mount login libuuid1 libsmartcols1 \
-        libmount1 liblastlog2-2 libblkid1 bsdutils openssl-provider-legacy libssl3t64 && \
+    apt-get upgrade -y && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /workspace/${MODULE} .
 ENV OPERATOR_BIN=${MODULE}
